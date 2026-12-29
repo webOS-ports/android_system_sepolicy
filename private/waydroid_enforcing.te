@@ -1,0 +1,282 @@
+# Waydroid-on-LuneOS: platform-partition half of the "enforcing except apps"
+# scheme. See the file header in the vendor and system_ext counterparts
+# (vendor/extra/sepolicy/{vendor,private}/waydroid_enforcing.te) for the full
+# rationale. In short: the container's SELinux is a single global kernel
+# state, so setenforce 1 also subjects the LuneOS host (unlabelled -> kernel)
+# and every Android system/HAL domain to the loaded AOSP policy, which cannot
+# model the host/Halium glue. We enforce only the genuine app sandboxes and
+# leave everything else permissive. This file carries the PLATFORM domains;
+# vendor domains and the three system_ext domains live in the other two files
+# because a type can only be made permissive from the partition that declares
+# it.
+#
+# GENERATED: every `domain` type declared in the platform policy
+# (sepolicy-analyze <policy> attribute domain, intersected with plat_sepolicy
+# types) minus the enforced app set. Regenerate after a policy bump.
+# SELINUX_IGNORE_NEVERALLOWS is set, so permissive here is accepted.
+
+permissive aconfigd;
+permissive aconfigd_mainline;
+permissive adbd;
+permissive adbd_tradeinmode;
+permissive aflags;
+permissive aidl_lazy_test_server;
+permissive aisealhostservice;
+permissive aisealhostservice_virtmgr_crosvm;
+permissive aisealhostservice_virtualizationmanager;
+permissive aoad;
+permissive apex_test_prepostinstall;
+permissive apexd;
+permissive apexd_derive_classpath;
+permissive app_zygote;
+permissive art_boot;
+permissive art_exec;
+permissive artd;
+permissive atrace;
+permissive audioserver;
+permissive auditctl;
+permissive automotive_display_service;
+permissive bert_collector;
+permissive blank_screen;
+permissive blkid;
+permissive blkid_untrusted;
+permissive bluetooth;
+permissive bootanim;
+permissive bootstat;
+permissive boringssl_self_test;
+permissive bpfloader;
+permissive bufferhubd;
+permissive cameraserver;
+permissive canhalconfigurator;
+permissive casefolding_remover;
+permissive charger;
+permissive charger_vendor;
+permissive clatd;
+permissive compos_fd_server;
+permissive compos_verify;
+permissive compos_verify_virtmgr_crosvm;
+permissive compos_verify_virtualizationmanager;
+permissive composd;
+permissive composd_virtmgr_crosvm;
+permissive composd_virtualizationmanager;
+permissive cppreopts;
+permissive crash_dump;
+permissive credstore;
+permissive crosvm_vendor;
+permissive crosvm_vu_fs;
+permissive crosvm_vu_snd;
+permissive derive_classpath;
+permissive derive_sdk;
+permissive dex2oat;
+permissive dexopt_chroot_setup;
+permissive dhcp;
+permissive dmesgd;
+permissive dnsmasq;
+permissive drmserver;
+permissive dumpstate;
+permissive e2fs;
+permissive early_virtmgr_vendor;
+permissive evsmanagerd;
+permissive extra_free_kbytes;
+permissive fastbootd;
+permissive fingerprintd;
+permissive flags_health_check;
+permissive fsck;
+permissive fsck_untrusted;
+permissive fuseblkd;
+permissive fuseblkd_untrusted;
+permissive fwk_bufferhub;
+permissive gatekeeperd;
+permissive gki_apex_prepostinstall;
+permissive gpuservice;
+permissive gsid;
+permissive hal_allocator_default;
+permissive hal_keymint_system;
+permissive hal_widevine_system;
+permissive healthd;
+permissive heapprofd;
+permissive hidl_lazy_test_server;
+permissive hidservice;
+permissive hwservicemanager;
+permissive idmap;
+permissive incident;
+permissive incident_helper;
+permissive incidentd;
+permissive init;
+permissive init_dev_config;
+permissive inputflinger;
+permissive installd;
+permissive iw;
+permissive kcmdlinectrl;
+permissive kcmdlinemodprobe;
+permissive kernel;
+permissive keystore;
+permissive linkerconfig;
+permissive linux_vm_setup;
+permissive llkd;
+permissive lmkd;
+permissive logd;
+permissive logpersist;
+permissive lpdumpd;
+permissive mdnsd;
+permissive mediacodeclist_generator;
+permissive mediadrmserver;
+permissive mediaextractor;
+permissive mediametrics;
+permissive mediaprovider;
+permissive mediaserver;
+permissive mediaswcodec;
+permissive mediatranscoding;
+permissive mediatuner;
+permissive memcgv2_activation_depth;
+permissive migrate_legacy_obb_data;
+permissive misctrl;
+permissive mm_events;
+permissive mmd;
+permissive mmd_setup;
+permissive modprobe;
+permissive mtectrl;
+permissive mtp;
+permissive native_app_zygote;
+permissive netd;
+permissive netutils_wrapper;
+permissive network_stack;
+permissive nfc;
+permissive odrefresh;
+permissive odsign;
+permissive omapi;
+permissive ot_ctl;
+permissive ot_daemon;
+permissive overlay_remounter;
+permissive perfetto;
+permissive performanced;
+permissive platform_app_all_virtmgr_crosvm;
+permissive platform_app_all_virtualizationmanager;
+permissive pmgd;
+permissive postinstall;
+permissive ppp;
+permissive prefetch;
+permissive preloads_copy;
+permissive preopt2cachename;
+permissive priv_app_all_virtmgr_crosvm;
+permissive priv_app_all_virtualizationmanager;
+permissive prng_seeder;
+permissive profcollectd;
+permissive profman;
+permissive radio;
+permissive recovery;
+permissive recovery_persist;
+permissive recovery_refresh;
+permissive remount;
+permissive rkp_cert_processor;
+permissive rkpd;
+permissive rs;
+permissive rss_hwm_reset;
+permissive runas;
+permissive sdcardd;
+permissive secure_element;
+permissive serialservice;
+permissive servicemanager;
+permissive sgdisk;
+permissive shell;
+permissive shell_virtmgr_crosvm;
+permissive shell_virtualizationmanager;
+permissive simpleperf;
+permissive simpleperf_app_runner;
+permissive simpleperf_boot;
+permissive slideshow;
+permissive snapshotctl;
+permissive snapuserd;
+permissive stats;
+permissive statsd;
+permissive storaged;
+permissive su;
+permissive su_virtmgr_crosvm;
+permissive su_virtualizationmanager;
+permissive surfaceflinger;
+permissive system_server;
+permissive system_server_startup;
+permissive system_suspend;
+permissive tee;
+permissive tombstoned;
+permissive toolbox;
+permissive trace_redactor;
+permissive traced;
+permissive traced_perf;
+permissive traced_probes;
+permissive tradeinmode;
+permissive ueventd;
+permissive uncrypt;
+permissive untrusted_app_all_virtmgr_crosvm;
+permissive untrusted_app_all_virtualizationmanager;
+permissive update_engine;
+permissive update_verifier;
+permissive uprobestats;
+permissive usbauthservice;
+permissive usbd;
+permissive userdata_alias_remove;
+permissive vdc;
+permissive vehicle_binding_util;
+permissive vendor_boringssl_self_test;
+permissive vendor_init;
+permissive vendor_misc_writer;
+permissive vendor_modprobe;
+permissive vendor_shell;
+permissive vfio_handler;
+permissive virtual_camera;
+permissive virtual_face;
+permissive virtual_fingerprint;
+permissive virtual_touchpad;
+permissive virtualizationmanager_vendor;
+permissive virtualizationservice;
+permissive virtualizationservice_virtmgr_crosvm;
+permissive virtualizationservice_virtualizationmanager;
+permissive vmnic;
+permissive vndservicemanager;
+permissive vold;
+permissive vold_prepare_subdirs;
+permissive wait_for_keymaster;
+permissive watchdogd;
+permissive webview_zygote;
+permissive wifi_mainline_supplicant;
+permissive wificond;
+permissive zygote;
+permissive zygote_next;
+
+# App-domain allows (platform service types). From a permissive-boot avc
+# capture: apps legitimately look these services up, and the base policy does
+# not grant appdomain `find` on them in this generic image. find only.
+allow appdomain default_android_service:service_manager find;
+allow appdomain default_android_hwservice:hwservice_manager find;
+allow appdomain virtualization_service:service_manager find;
+allow appdomain content_capture_service:service_manager find;
+
+# Host filesystem bind-mounted into the container shows up unlabelled (LuneOS
+# sets no SELinux xattrs); apps traversing it are denied dir search. Search
+# only. TODO: label the specific mount once the enforcing boot pins it down.
+allow appdomain unlabeled:dir search;
+
+# Binder. Waydroid bind-mounts /dev/binder (hwbinder, vndbinder) from the host
+# binderfs into the container; the nodes keep the binderfs genfscon type and
+# binderfs inodes CANNOT be relabelled (setxattr returns EOPNOTSUPP on the
+# transport endpoint), so the binder device cannot be made binder_device the
+# usual way. Instead grant app domains the device-file access they need on the
+# binderfs node; the binder *class* rules (allow ... binder) that gate actual
+# IPC are unchanged, so this only opens the device node, not new IPC peers.
+allow appdomain binderfs:chr_file { ioctl read write open map getattr };
+
+# ...but the type-enforcement allow above is NOT enough on its own. Apps run at
+# an MCS level with categories (e.g. s0:c512,c768) while the binderfs node sits
+# at plain s0, and libbinder opens /dev/binder O_RDWR. The chr_file write
+# mlsconstrain only passes when l1==l2, the subject is mlstrustedsubject, or the
+# target is mlstrustedobject - none true for a categorised app against an
+# un-trusted s0 node - so the open is refused by the CONSTRAINT with EACCES and
+# NO avc: denied line (constraint failures are not audited as TE denials; this is
+# why the gap was invisible). AOSP lists binder_device/hwbinder_device in
+# mlstrustedobject for exactly this reason; mirror it for the binderfs type the
+# bind-mounted nodes actually carry. Non-app (bare s0) domains pass via l1==l2.
+typeattribute binderfs mlstrustedobject;
+
+# App render threads read vendor_default_prop (a vendor system property);
+# normal on a real device via a vendor sepolicy grant the generic image lacks.
+allow appdomain vendor_default_prop:file { getattr map open read };
