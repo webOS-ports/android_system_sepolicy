@@ -152,7 +152,29 @@ dontaudit untrusted_app_all userdebug_or_eng_prop:file read;
 
 # Allow the allocation and use of ptys
 # Used by: https://play.google.com/store/apps/details?id=jackpal.androidterm
-create_pty(untrusted_app_all)
+#
+# LuneOS Waydroid hardening: inline create_pty() MINUS the `open` permission.
+# The stock macro grants untrusted_app_all `open` on its own devpts type, which
+# lets an app allocate a fresh PTY (opening the type-transitioned pts slave).
+# On-device integrity detectors (Duck Detector's "App PTY Binder" probe) rely on
+# exactly that: they open a PTY and run a binder SHELL_COMMAND transaction, and
+# a success is scored as a danger signal. Dropping only `open` makes the pts
+# allocation fail (nativeOpenPty() returns null -> the probe reports
+# "Unavailable"), with no effect on apps that never open a terminal
+# (Teams/Intune/Outlook etc.). The devpts type and its type_transition are kept
+# (prebuilts/api compat, and so pts fds handed in by another process still
+# work); getattr/read/write/ioctl are kept so an already-open pty is usable.
+# Equivalent to the live-validated `magiskpolicy deny untrusted_app_all
+# untrusted_app_all_devpts chr_file open` that cleared the last enforcing Danger
+# card on bluejay (DD -> 0 Danger / 6 Warning). A terminal-emulator app
+# (jackpal.androidterm above) would no longer get a PTY; acceptable for the
+# LuneOS Waydroid integrity posture.
+type untrusted_app_all_devpts, fs_type;
+type_transition untrusted_app_all devpts:chr_file untrusted_app_all_devpts;
+allow untrusted_app_all untrusted_app_all_devpts:chr_file { getattr read write ioctl };
+allowxperm untrusted_app_all untrusted_app_all_devpts:chr_file ioctl unpriv_tty_ioctls;
+# TIOCSTI is only ever used for exploits. Block it. (b/33073072, b/7530569)
+neverallowxperm * untrusted_app_all_devpts:chr_file ioctl TIOCSTI;
 
 # Allow access to kcov via its ioctl interface for coverage
 # guided kernel fuzzing.
