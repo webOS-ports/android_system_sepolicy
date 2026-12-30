@@ -170,6 +170,7 @@ permissive recovery_refresh;
 permissive remount;
 permissive rkp_cert_processor;
 permissive rkpd;
+permissive rkpdapp;
 permissive rs;
 permissive rss_hwm_reset;
 permissive runas;
@@ -252,9 +253,13 @@ allow appdomain virtualization_service:service_manager find;
 allow appdomain content_capture_service:service_manager find;
 
 # Host filesystem bind-mounted into the container shows up unlabelled (LuneOS
-# sets no SELinux xattrs); apps traversing it are denied dir search. Search
-# only. TODO: label the specific mount once the enforcing boot pins it down.
-allow appdomain unlabeled:dir search;
+# sets no SELinux xattrs); apps traversing it are denied. Overlay-injected
+# /vendor dirs (e.g. /vendor/lib64/hw, the host HAL libs) also merge as
+# unlabeled even though the files carry vendor_file, so apps that stat/list them
+# (detectors enumerating HALs) are denied getattr/read. Allow read-only dir
+# access on unlabeled. TODO: label the specific mount once the enforcing boot
+# pins it down.
+allow appdomain unlabeled:dir { search getattr open read };
 
 # Binder. Waydroid bind-mounts /dev/binder (hwbinder, vndbinder) from the host
 # binderfs into the container; the nodes keep the binderfs genfscon type and
@@ -280,3 +285,33 @@ typeattribute binderfs mlstrustedobject;
 # App render threads read vendor_default_prop (a vendor system property);
 # normal on a real device via a vendor sepolicy grant the generic image lacks.
 allow appdomain vendor_default_prop:file { getattr map open read };
+
+# Waydroid routes host-service lookups through a binder bridge; some targets are
+# the unlabeled LuneOS host (which, lacking libselinux, presents as the kernel
+# domain). Enforced apps must be able to binder-call those endpoints and use the
+# fds (dmabuf graphics buffers) handed back, or every host-routed graphics call
+# fails in the kernel security_binder_* hooks - with NO avc: denied line (these
+# binder-class checks are not audited on this 5.10-GKI kernel), surfacing as
+# "transaction credentials failed" / gralloc-mapper missing / EGL_BAD_ACCESS.
+allow appdomain kernel:binder { call transfer };
+allow appdomain kernel:fd use;
+
+# The LuneOS KeyMint-bridge clients (luneos-keymint-bridge) run from
+# /system/xbin via the init services in zz-luneos-kmbridge.rc (km, rkp, gk).
+# Their binaries sit in Waydroid's read-only overlay and carry no SELinux label
+# (u:object_r:unlabeled:s0), so under enforcing init's
+# ComputeContextFromExecutable refuses to start them ("has incorrect label or
+# no domain transition from u:r:init:s0"). That is fatal: if the KeyMint client
+# is ever (re)started after enforce=1 it cannot come back, IKeyMintDevice
+# de-registers, and keystore2 then aborts (mandatory TEE / "Cannot connect to
+# Keymint" / NAME_NOT_FOUND), taking attestation and rkpd down with it. Today it
+# only survives because boot is permissive-first. Fix: each service in the .rc
+# carries an explicit `seclabel u:r:kmbridge_client:s0`, which makes init skip
+# the file-label-based transition check and set the process context directly.
+# Declare that domain here and make it permissive, like the other non-app/HAL
+# domains above - these clients bridge the host TEE's KeyMint/RKP/Gatekeeper and
+# the AOSP policy cannot model them. The binary can stay unlabeled: with an
+# explicit seclabel init no longer derives the domain from the file, and init
+# itself is permissive. (role r covers any `domain` type via public/roles.)
+type kmbridge_client, domain;
+permissive kmbridge_client;
